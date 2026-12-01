@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/panascais-docker/toolkit"
 )
 
 func TestResolveNames(t *testing.T) {
@@ -66,43 +68,32 @@ func TestPlanManifests(t *testing.T) {
 	basePins := configuration{"trixie": {"image": "docker.io/library/debian:trixie-slim", "digest": digest("a")}}
 	fingerprints := configuration{"1.98": {"trixie": digest("d")}}
 
-	creations, err := planManifests(map[string]configuration{
-		"amd64": {"1.98": {"trixie": digest("b")}},
-		"arm64": {"1.98": {"trixie": digest("c")}},
+	publications, err := planManifests(map[string]toolkit.Configuration{
+		"amd64": {"1.98-trixie": digest("b")},
+		"arm64": {"1.98-trixie": digest("c")},
 	}, lines, basePins, fingerprints)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if len(creations) != len(registries) {
-		t.Fatalf("planManifests() = %d creations, expected %d", len(creations), len(registries))
+	expected := []toolkit.Publication{{
+		Fingerprint: digest("d"),
+		Names:       []string{"1.98-trixie", "1.98.1-trixie", "1-trixie", "latest-trixie", "1.98", "1.98.1", "1", "latest"},
+		Manifests:   []string{digest("b"), digest("c")},
+	}}
+	if !slices.EqualFunc(publications, expected, func(left, right toolkit.Publication) bool {
+		return left.Fingerprint == right.Fingerprint && slices.Equal(left.Names, right.Names) && slices.Equal(left.Manifests, right.Manifests)
+	}) {
+		t.Errorf("planManifests() = %+v, expected %+v", publications, expected)
 	}
 
-	expected := []string{
-		"buildx", "imagetools", "create",
-		"--annotation", "index:net.panascais.docker.ci-rust.fingerprint=" + digest("d"),
-		"--tag", "quay.io/panascais/ci-rust:1.98-trixie",
-		"--tag", "quay.io/panascais/ci-rust:1.98.1-trixie",
-		"--tag", "quay.io/panascais/ci-rust:1-trixie",
-		"--tag", "quay.io/panascais/ci-rust:latest-trixie",
-		"--tag", "quay.io/panascais/ci-rust:1.98",
-		"--tag", "quay.io/panascais/ci-rust:1.98.1",
-		"--tag", "quay.io/panascais/ci-rust:1",
-		"--tag", "quay.io/panascais/ci-rust:latest",
-		"ghcr.io/panascais-docker/ci-rust/ci-rust@" + digest("b"),
-		"ghcr.io/panascais-docker/ci-rust/ci-rust@" + digest("c"),
-	}
-	if !slices.Equal(creations[2].arguments, expected) {
-		t.Errorf("planManifests() = %q, expected %q", creations[2].arguments, expected)
-	}
-
-	if _, err := planManifests(map[string]configuration{"amd64": {"1.98": {"trixie": digest("b")}}}, lines, basePins, fingerprints); err == nil {
+	if _, err := planManifests(map[string]toolkit.Configuration{"amd64": {"1.98-trixie": digest("b")}}, lines, basePins, fingerprints); err == nil {
 		t.Error("planManifests() without an arm64 digest succeeded, expected an error")
 	}
 
-	if _, err := planManifests(map[string]configuration{
-		"amd64": {"1.98": {"trixie": digest("b")}},
-		"arm64": {"1.98": {"trixie": digest("c")}},
+	if _, err := planManifests(map[string]toolkit.Configuration{
+		"amd64": {"1.98-trixie": digest("b")},
+		"arm64": {"1.98-trixie": digest("c")},
 	}, lines, basePins, configuration{}); err == nil {
 		t.Error("planManifests() without a fingerprint succeeded, expected an error")
 	}

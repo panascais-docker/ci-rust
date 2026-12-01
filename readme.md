@@ -107,16 +107,17 @@ This builds the base images inline, smoke tests every variant of a line for the 
 
 `configuration/bases.json` pins the alpine and Debian images by digest, `configuration/lines.json` pins the Rust version of each line, and `configuration/tools.json` pins the tool versions and their sha256 per architecture, or of the crate for `cargo-audit`, and the `docker` image the client comes from by digest. `go run ./scripts update` refreshes all three.
 
-GitHub Actions splits the work into four jobs:
+## Publish
 
-- `plan` compares fingerprints with the pushed images and skips bases and lines that did not change.
-- `base` builds the four shared bases once on native amd64 and arm64 runners and pushes them to `ghcr.io/panascais-docker/ci-rust/base`. These are internal and not meant to be pulled.
-- `build` installs the toolchain of each line on top, again natively per architecture, and pushes by digest.
-- `publish` tags both architectures together, so every tag is a manifest list for both platforms.
+GitHub Actions builds and publishes with the shared [toolkit](https://github.com/panascais-docker/toolkit), GHCR first:
 
-Every job pulls Docker Hub images, BuildKit included, through `mirror.gcr.io` to stay clear of Docker Hub rate limits, and falls back to Docker Hub only when the mirror has not cached an image yet.
+1. `plan` compares fingerprints with the images published to GHCR and skips bases and lines that did not change. The weekly run of `main` on Sunday and a manual run force every base and line, which picks up fresh Alpine and Debian packages, the only unpinned inputs.
+2. `base` builds the four shared bases once on native amd64 and arm64 runners and pushes them to `ghcr.io/panascais-docker/ci-rust/base`. These are internal and not meant to be pulled.
+3. `build` runs the whole matrix at once, installs the toolchain of each line on top, again natively per architecture, and pushes by digest to GHCR only. It still signs in to every registry, so base image pulls are authenticated.
+4. `publish` tags both architectures together on GHCR, so every tag is a manifest list for both platforms.
+5. `mirror` copies every tag from GHCR to Docker Hub and Quay by digest, so the images are identical on all three registries. It only reads from GHCR and skips a tag whose digest already matches, which keeps it clear of the Docker Hub pull quota and repairs a previous mirror on the next run.
 
-A monthly run on the 1st rebuilds everything to pick up fresh Alpine and Debian packages, which are the only unpinned inputs.
+Registry requests that fail with a transient error, such as a 429 burst, a 5xx response or a timeout, are retried inside the job. Every build pulls Docker Hub images, BuildKit included, through `mirror.gcr.io` with the toolkit's `setup-builder` action, and falls back to Docker Hub only when the mirror has not cached an image yet.
 
 ## Contributors
 

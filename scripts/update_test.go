@@ -123,9 +123,3 @@ func TestCratePin(t *testing.T) {
 		t.Error("pin() of a yanked version succeeded, expected an error")
 	}
 }
-
-func TestSortedKeys(t *testing.T) {
-	if keys := sortedKeys(map[string]int{"1.9": 0, "1.85": 0, "1.10": 0, "sccache": 0, "just": 0}); !slices.Equal(keys, []string{"just", "sccache", "1.9", "1.10", "1.85"}) {
-		t.Errorf("sortedKeys() = %v", keys)
-	}
-}

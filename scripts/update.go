@@ -19,6 +19,7 @@ import (
 	"github.com/google/go-containerregistry/pkg/name"
 	v1 "github.com/google/go-containerregistry/pkg/v1"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
+	"github.com/panascais-docker/toolkit"
 	"github.com/spf13/cobra"
 )
 
@@ -35,7 +36,6 @@ const (
 var (
 	architectures   = []string{"amd64", "arm64"}
 	triples         = map[string]string{"amd64": "x86_64", "arm64": "aarch64"}
-	digestPattern   = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 	manifestPattern = regexp.MustCompile(`/channel-rust-(\d+\.\d+)\.(\d+)\.toml$`)
 	rustupPattern   = regexp.MustCompile(`(?m)^version = '(\d+\.\d+\.\d+)'$`)
 	checksumPattern = regexp.MustCompile(`^([0-9a-f]{64})\s`)
@@ -133,17 +133,17 @@ func update(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 
-	basesBefore, err := readConfiguration(basesFile)
+	basesBefore, err := toolkit.ReadConfiguration[toolkit.Configuration](basesFile)
 	if err != nil {
 		return err
 	}
 
-	linesBefore, err := readConfiguration(linesFile)
+	linesBefore, err := toolkit.ReadConfiguration[toolkit.Configuration](linesFile)
 	if err != nil {
 		return err
 	}
 
-	toolPinsBefore, err := readConfiguration(toolsFile)
+	toolPinsBefore, err := toolkit.ReadConfiguration[toolkit.Configuration](toolsFile)
 	if err != nil {
 		return err
 	}
@@ -172,14 +172,14 @@ func update(ctx context.Context) error {
 	}
 
 	for path, value := range map[string]configuration{basesFile: basePins, linesFile: lines, toolsFile: toolPins} {
-		if err := writeConfiguration(path, value); err != nil {
+		if err := toolkit.WriteConfiguration(path, value); err != nil {
 			return err
 		}
 	}
 
 	changed := changedLines(lines, linesBefore)
 	if !basePins.equal(basesBefore) || !toolPins.equal(toolPinsBefore) {
-		changed = sortedKeys(lines)
+		changed = toolkit.SortedKeys(lines)
 	}
 
 	encoded, err := json.Marshal(changed)
@@ -194,7 +194,7 @@ func update(ctx context.Context) error {
 
 func changedLines(lines, linesBefore configuration) []string {
 	changed := []string{}
-	for _, line := range sortedKeys(lines) {
+	for _, line := range toolkit.SortedKeys(lines) {
 		if lines.changed(linesBefore, line) {
 			changed = append(changed, line)
 		}
@@ -207,7 +207,7 @@ func resolveLines(manifests string) configuration {
 	patches := map[string]int{}
 	for manifest := range strings.FieldsSeq(manifests) {
 		match := manifestPattern.FindStringSubmatch(manifest)
-		if match == nil || compareKeys(match[1], minimumLine) < 0 {
+		if match == nil || toolkit.CompareKeys(match[1], minimumLine) < 0 {
 			continue
 		}
 
@@ -238,7 +238,7 @@ func resolveBases(ctx context.Context, basesBefore configuration) (configuration
 			return nil, fmt.Errorf("no %s tag in %s matches %s", base.variant, base.repository, base.tag)
 		}
 
-		image := base.repository + ":" + slices.MaxFunc(matching, compareKeys)
+		image := base.repository + ":" + slices.MaxFunc(matching, toolkit.CompareKeys)
 		before := basesBefore[base.variant]
 
 		pinned := ""
@@ -268,7 +268,7 @@ func resolveBases(ctx context.Context, basesBefore configuration) (configuration
 
 func fetchDigest(ctx context.Context, image, pinned string) (string, error) {
 	head, err := crane.Head(image, registryOptions(ctx)...)
-	if missing(err) {
+	if toolkit.Missing(err) {
 		return "", nil
 	}
 
@@ -420,7 +420,7 @@ func (tool tool) pin(releases []githubRelease) (map[string]string, error) {
 		for _, architecture := range architectures {
 			asset := fmt.Sprintf(tool.asset, match[1], triples[architecture])
 			index := slices.IndexFunc(release.Assets, func(candidate githubAsset) bool { return candidate.Name == asset })
-			if index < 0 || !digestPattern.MatchString(release.Assets[index].Digest) {
+			if index < 0 || !toolkit.DigestPattern.MatchString(release.Assets[index].Digest) {
 				return nil, fmt.Errorf("%s %s has no %s with a sha256 digest", tool.name, match[1], asset)
 			}
 
@@ -440,7 +440,7 @@ func (wheel wheel) pin(project pypiProject) (map[string]string, error) {
 		index := slices.IndexFunc(project.Files, func(file pypiFile) bool {
 			return strings.Contains(file.Filename, "manylinux") && strings.HasSuffix(file.Filename, "_"+triples[architecture]+".whl")
 		})
-		if index < 0 || !digestPattern.MatchString("sha256:"+project.Files[index].Digests.SHA256) {
+		if index < 0 || !toolkit.DigestPattern.MatchString("sha256:"+project.Files[index].Digests.SHA256) {
 			return nil, fmt.Errorf("%s %s has no manylinux %s wheel with a sha256 digest", wheel.project, project.Info.Version, triples[architecture])
 		}
 
@@ -453,7 +453,7 @@ func (wheel wheel) pin(project pypiProject) (map[string]string, error) {
 func (crate crate) pin(project cratesProject) (map[string]string, error) {
 	version := project.Crate.MaxStableVersion
 	index := slices.IndexFunc(project.Versions, func(candidate crateVersion) bool { return candidate.Number == version && !candidate.Yanked })
-	if index < 0 || !digestPattern.MatchString("sha256:"+project.Versions[index].Checksum) {
+	if index < 0 || !toolkit.DigestPattern.MatchString("sha256:"+project.Versions[index].Checksum) {
 		return nil, fmt.Errorf("%s %q has no unyanked release with a sha256 checksum", crate.name, version)
 	}
 

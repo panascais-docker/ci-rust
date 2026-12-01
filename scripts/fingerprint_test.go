@@ -4,14 +4,9 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-)
 
-func TestFingerprint(t *testing.T) {
-	expected := "sha256:4a73850fde34aad40ff8649b93a66523a5fe744357a3931caea0f10609d0d930"
-	if actual := fingerprint(map[string]string{"b": "2", "a": "1"}); actual != expected {
-		t.Errorf("fingerprint() = %s, expected %s", actual, expected)
-	}
-}
+	"github.com/panascais-docker/toolkit"
+)
 
 func TestBaseFingerprint(t *testing.T) {
 	sources := sources{
@@ -20,7 +15,7 @@ func TestBaseFingerprint(t *testing.T) {
 		dockerfile: "sha256:d",
 	}
 
-	expected := fingerprint(map[string]string{
+	expected := toolkit.Fingerprint(map[string]string{
 		"architecture": "arm64",
 		"base":         "docker.io/library/alpine:3.24@sha256:a",
 		"dockerfile":   "sha256:d",
@@ -40,7 +35,7 @@ func TestBaseFingerprint(t *testing.T) {
 func TestLineFingerprint(t *testing.T) {
 	sources := sources{lines: configuration{"1.98": {"version": "1.98.1"}}, dockerfile: "sha256:d", smoke: "sha256:e"}
 
-	expected := fingerprint(map[string]string{
+	expected := toolkit.Fingerprint(map[string]string{
 		"version":    "1.98.1",
 		"base.amd64": "sha256:a",
 		"base.arm64": "sha256:b",
@@ -73,7 +68,7 @@ func TestSmokeFingerprint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	expected := fingerprint(map[string]string{
+	expected := toolkit.Fingerprint(map[string]string{
 		"Cargo.toml":  "sha256:70acf00586aa7b90c3866278505be7b81fb7ee1f7e21c17c1a22ac239be3c72a",
 		"src/main.rs": "sha256:ef32637cb9c3ec2e3968c9cbdf26a5e9c172be94f88af533e14bd43f892d5297",
 	})

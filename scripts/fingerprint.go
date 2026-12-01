@@ -3,20 +3,19 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"fmt"
 	"io/fs"
-	"maps"
 	"os"
 	"path/filepath"
-	"slices"
+
+	"github.com/panascais-docker/toolkit"
 )
 
 const (
-	dockerfile       = "Dockerfile"
-	smokeDirectory   = "smoke"
-	baseLabel        = "net.panascais.docker.ci-rust.base-fingerprint"
-	lineAnnotation   = "net.panascais.docker.ci-rust.fingerprint"
-	targetsDirectory = "target"
+	dockerfile            = "Dockerfile"
+	smokeDirectory        = "smoke"
+	baseLabel             = "net.panascais.docker.ci-rust.base-fingerprint"
+	fingerprintAnnotation = "net.panascais.docker.ci-rust.fingerprint"
+	targetsDirectory      = "target"
 )
 
 type sources struct {
@@ -28,17 +27,17 @@ type sources struct {
 }
 
 func readSources() (sources, error) {
-	basePins, err := readConfiguration(basesFile)
+	basePins, err := toolkit.ReadConfiguration[toolkit.Configuration](basesFile)
 	if err != nil {
 		return sources{}, err
 	}
 
-	lines, err := readConfiguration(linesFile)
+	lines, err := toolkit.ReadConfiguration[toolkit.Configuration](linesFile)
 	if err != nil {
 		return sources{}, err
 	}
 
-	toolPins, err := readConfiguration(toolsFile)
+	toolPins, err := toolkit.ReadConfiguration[toolkit.Configuration](toolsFile)
 	if err != nil {
 		return sources{}, err
 	}
@@ -69,7 +68,7 @@ func (sources sources) baseFingerprint(variant, architecture string) string {
 		}
 	}
 
-	return fingerprint(values)
+	return toolkit.Fingerprint(values)
 }
 
 func (sources sources) lineFingerprint(line string, baseDigests map[string]string) string {
@@ -83,7 +82,7 @@ func (sources sources) lineFingerprint(line string, baseDigests map[string]strin
 		values["base."+architecture] = digest
 	}
 
-	return fingerprint(values)
+	return toolkit.Fingerprint(values)
 }
 
 func smokeFingerprint() (string, error) {
@@ -112,7 +111,7 @@ func smokeFingerprint() (string, error) {
 		return err
 	})
 
-	return fingerprint(values), err
+	return toolkit.Fingerprint(values), err
 }
 
 func fileDigest(path string) (string, error) {
@@ -124,13 +123,4 @@ func fileDigest(path string) (string, error) {
 	sum := sha256.Sum256(content)
 
 	return "sha256:" + hex.EncodeToString(sum[:]), nil
-}
-
-func fingerprint(values map[string]string) string {
-	hash := sha256.New()
-	for _, key := range slices.Sorted(maps.Keys(values)) {
-		_, _ = fmt.Fprintf(hash, "%s=%s\n", key, values[key])
-	}
-
-	return "sha256:" + hex.EncodeToString(hash.Sum(nil))
 }

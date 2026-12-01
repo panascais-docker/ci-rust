@@ -79,11 +79,11 @@ func TestPlanManifests(t *testing.T) {
 		"--tag", "quay.io/panascais/ci-rust:1.98.1",
 		"--tag", "quay.io/panascais/ci-rust:1",
 		"--tag", "quay.io/panascais/ci-rust:latest",
-		"quay.io/panascais/ci-rust@" + digest("b"),
-		"quay.io/panascais/ci-rust@" + digest("c"),
+		"ghcr.io/panascais-docker/ci-rust/ci-rust@" + digest("b"),
+		"ghcr.io/panascais-docker/ci-rust/ci-rust@" + digest("c"),
 	}
-	if !slices.Equal(creations[2], expected) {
-		t.Errorf("planManifests() = %q, expected %q", creations[2], expected)
+	if !slices.Equal(creations[2].arguments, expected) {
+		t.Errorf("planManifests() = %q, expected %q", creations[2].arguments, expected)
 	}
 
 	if _, err := planManifests(map[string]configuration{"amd64": {"1.98": {"trixie": digest("b")}}}, lines, basePins, fingerprints); err == nil {

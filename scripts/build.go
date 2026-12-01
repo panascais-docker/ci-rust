@@ -26,15 +26,16 @@ const (
 )
 
 type registry struct {
-	host    string
-	image   string
-	secrets string
+	host        string
+	image       string
+	secrets     string
+	parallelism int
 }
 
 var registries = []registry{
-	{host: "ghcr.io", image: "ghcr.io/panascais-docker/ci-rust/ci-rust", secrets: "CONTAINER"},
-	{image: "panascais/ci-rust", secrets: "DOCKER"},
-	{host: "quay.io", image: "quay.io/panascais/ci-rust", secrets: "QUAY"},
+	{host: "ghcr.io", image: "ghcr.io/panascais-docker/ci-rust/ci-rust", secrets: "CONTAINER", parallelism: 4},
+	{image: "panascais/ci-rust", secrets: "DOCKER", parallelism: 1},
+	{host: "quay.io", image: "quay.io/panascais/ci-rust", secrets: "QUAY", parallelism: 4},
 }
 
 type build struct {

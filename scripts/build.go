@@ -211,6 +211,12 @@ func buildArguments(toolPins configuration, revision string) map[string]string {
 
 	for name, pin := range toolPins {
 		prefix := argumentPrefix(name)
+		if pin["image"] != "" {
+			arguments[prefix+"_IMAGE"] = pin["image"] + "@" + pin["digest"]
+
+			continue
+		}
+
 		for field, value := range pin {
 			if slices.Contains(architectures, field) {
 				field = "sha256_" + field

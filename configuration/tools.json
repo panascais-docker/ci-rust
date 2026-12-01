@@ -19,6 +19,10 @@
         "arm64": "sha256:07c5e3dcddf208500462ec927c556bb306cca2b533b0abe29446bffb63767b85",
         "version": "0.24.1"
     },
+    "docker": {
+        "digest": "sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25",
+        "image": "docker.io/library/docker:29-cli"
+    },
     "just": {
         "amd64": "sha256:409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e",
         "arm64": "sha256:23871b1702bfd550fb5f901778fd4290ecf2ee034a45a889fbe96d89b188086d",

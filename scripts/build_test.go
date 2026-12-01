@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -21,6 +22,15 @@ func TestResolveNames(t *testing.T) {
 		if actual := resolveNames(lines, testCase.line, testCase.variant, testCase.version); !slices.Equal(actual, testCase.expected) {
 			t.Errorf("resolveNames(%s, %s) = %q, expected %q", testCase.line, testCase.variant, actual, testCase.expected)
 		}
+	}
+}
+
+func TestBuildArguments(t *testing.T) {
+	arguments := buildArguments(configuration{"docker": {"image": "docker.io/library/docker:29-cli", "digest": "sha256:a"}}, "local")
+	delete(arguments, "BUILD_DATE")
+
+	if expected := map[string]string{"DOCKER_IMAGE": "docker.io/library/docker:29-cli@sha256:a", "VCS_REF": "local"}; !maps.Equal(arguments, expected) {
+		t.Errorf("buildArguments() = %v, expected %v", arguments, expected)
 	}
 }
 

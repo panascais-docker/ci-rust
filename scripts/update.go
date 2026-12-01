@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -28,6 +29,7 @@ const (
 	rustupReleaseURL = rustupURL + "/release-stable.toml"
 	cratesURL        = "https://crates.io/api/v1/crates/"
 	userAgent        = "ci-rust (https://github.com/panascais-docker/ci-rust)"
+	dockerImage      = "docker.io/library/docker:29-cli"
 )
 
 var (
@@ -158,7 +160,7 @@ func update(ctx context.Context) error {
 		return err
 	}
 
-	toolPins, err := resolveTools(ctx)
+	toolPins, err := resolveTools(ctx, toolPinsBefore)
 	if err != nil {
 		return err
 	}
@@ -309,7 +311,7 @@ func registryOptions(ctx context.Context) []crane.Option {
 	}}
 }
 
-func resolveTools(ctx context.Context) (configuration, error) {
+func resolveTools(ctx context.Context, toolPinsBefore configuration) (configuration, error) {
 	pins := configuration{}
 	for _, tool := range tools {
 		content, err := fetch(ctx, "https://api.github.com/repos/"+tool.repository+"/releases", githubHeaders())
@@ -386,6 +388,23 @@ func resolveTools(ctx context.Context) (configuration, error) {
 
 		pins["rustup-"+libc] = rustup
 	}
+
+	pinned := ""
+	if toolPinsBefore["docker"]["image"] == dockerImage {
+		pinned = toolPinsBefore["docker"]["digest"]
+	}
+
+	digest, err := fetchDigest(ctx, dockerImage, pinned)
+	if err != nil {
+		return nil, err
+	}
+
+	if digest = cmp.Or(digest, pinned); digest == "" {
+		return nil, fmt.Errorf("%s has no image for every architecture", dockerImage)
+	}
+
+	pins.set("docker", "image", dockerImage)
+	pins.set("docker", "digest", digest)
 
 	return pins, nil
 }

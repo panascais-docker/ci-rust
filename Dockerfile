@@ -1,5 +1,6 @@
 # syntax=docker.io/docker/dockerfile:1
 ARG BASE_IMAGE=docker.io/library/debian:trixie-slim
+ARG DOCKER_IMAGE=docker.io/library/docker:29-cli
 ARG SYSTEM=debian
 ARG TOOLCHAIN_BASE=base
 
@@ -78,6 +79,8 @@ RUN --mount=type=bind,from=tools,source=/,target=/tmp/tools \
     cargo install --locked --path "cargo-audit-$CARGO_AUDIT_VERSION" --root /out && \
     if readelf -l /out/bin/cargo-audit | grep -q INTERP; then echo "cargo-audit is dynamically linked" >&2; exit 1; fi
 
+FROM ${DOCKER_IMAGE} AS docker
+
 FROM ${BASE_IMAGE} AS alpine
 
 RUN apk add --no-cache \
@@ -128,6 +131,9 @@ RUN --mount=type=bind,from=tools,source=/,target=/tmp/tools \
 COPY --from=tools /out/ /usr/local/cargo/bin/
 COPY --from=audit /out/bin/cargo-audit /usr/local/cargo/bin/
 COPY --from=tools /ziglang/ /usr/local/zig/
+COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
+COPY --from=docker /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
 
 ARG BASE_FINGERPRINT
 
@@ -147,6 +153,9 @@ RUN cargo --version && \
     cargo deny --version && \
     cargo fmt --version && \
     cargo nextest --version && \
+    docker --version && \
+    docker buildx version && \
+    docker compose version && \
     just --version && \
     rustc --version && \
     rustup --version && \

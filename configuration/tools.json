@@ -5,9 +5,9 @@
         "version": "0.23.0"
     },
     "cargo-deny": {
-        "amd64": "sha256:9f831cfb5d03a5093c0810091a7bd3b5e4724a1288cbe5718d8ce8cef2590adf",
-        "arm64": "sha256:e35a08517fd126a360361b316af76fbbbb55e608ce765010a9b5a537851b80fd",
-        "version": "0.22.2"
+        "amd64": "sha256:f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c",
+        "arm64": "sha256:7058ed596d0c395c793f8b9da2a5f9c1701bcf80988bead0e3774b30fc15b68d",
+        "version": "0.22.3"
     },
     "cargo-nextest": {
         "amd64": "sha256:521c5f790ed07ee69d0a88403d9d86a8c8ab27977f12fc73f22aa4e7e14a0f71",

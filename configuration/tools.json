@@ -15,9 +15,9 @@
         "version": "0.9.152"
     },
     "cargo-zigbuild": {
-        "amd64": "sha256:238a1ab54a95053a4eadc34775c81f795a8ad75f80bfed63f3f445f518102375",
-        "arm64": "sha256:07c5e3dcddf208500462ec927c556bb306cca2b533b0abe29446bffb63767b85",
-        "version": "0.24.1"
+        "amd64": "sha256:5237d7b8fe9c378762ad2d5bbcbaae02d51208f83fdd97f6373a32d0b69d22c6",
+        "arm64": "sha256:51859b4fb26d40331e7ce2365a843309327dc48aa33c9e2a8642da619af2f867",
+        "version": "0.25.0"
     },
     "docker": {
         "digest": "sha256:7033d6e9290fd5ef08d3844decb87257ec87670a62865d5be57f8fa10bbb3a08",

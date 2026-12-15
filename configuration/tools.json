@@ -10,9 +10,9 @@
         "version": "0.22.3"
     },
     "cargo-nextest": {
-        "amd64": "sha256:521c5f790ed07ee69d0a88403d9d86a8c8ab27977f12fc73f22aa4e7e14a0f71",
-        "arm64": "sha256:f168dbfe9c9c3a4b247cf10d9c260f3dac90a1373f5c4b1bfd3b0b8ac8d77095",
-        "version": "0.9.152"
+        "amd64": "sha256:20e8811cceb5e48aadaec635b5f8429933d358ab701891f2eebb31a8e1c080a1",
+        "arm64": "sha256:175cfa276c1a5f13e26ea45ff75fed7e97e22b38d06bcd1dd0645d9c420c6358",
+        "version": "0.9.154"
     },
     "cargo-zigbuild": {
         "amd64": "sha256:5237d7b8fe9c378762ad2d5bbcbaae02d51208f83fdd97f6373a32d0b69d22c6",

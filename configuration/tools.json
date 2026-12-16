@@ -20,7 +20,7 @@
         "version": "0.25.0"
     },
     "docker": {
-        "digest": "sha256:7033d6e9290fd5ef08d3844decb87257ec87670a62865d5be57f8fa10bbb3a08",
+        "digest": "sha256:ecf051c00bf817e3c992848bfbf239024020e83198fad7a304f2f5cb329c361e",
         "image": "docker.io/library/docker:29-cli"
     },
     "just": {

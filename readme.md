@@ -6,7 +6,7 @@
 [![Docker Image Size](https://img.shields.io/docker/image-size/panascais/ci-rust.svg?style=flat-square)](https://hub.docker.com/r/panascais/ci-rust)
 [![License](https://img.shields.io/github/license/panascais-docker/ci-rust.svg?style=flat-square)](https://hub.docker.com/r/panascais/ci-rust)
 
-Rust CI images for `linux/amd64` and `linux/arm64`. Each image installs the toolchain with [`rustup`](https://rustup.rs) on Debian trixie or alpine 3.24. They come with `cargo nextest`, `cargo audit`, `cargo deny`, `cargo zigbuild`, `docker`, `just`, `sccache` and `zig`, and `cargo build --target <arch>-unknown-linux-musl` produces a static binary without extra setup.
+Rust CI images for `linux/amd64` and `linux/arm64`. Each image installs the toolchain with [`rustup`](https://rustup.rs) on Debian trixie or alpine 3.25. They come with `cargo nextest`, `cargo audit`, `cargo deny`, `cargo zigbuild`, `docker`, `just`, `sccache` and `zig`, and `cargo build --target <arch>-unknown-linux-musl` produces a static binary without extra setup.
 
 | **Tag:**      | **Command:**                           | **Rust Version:** | **Variants:**                 |
 | ------------- | -------------------------------------- | ----------------- | ----------------------------- |

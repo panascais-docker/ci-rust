@@ -4,7 +4,7 @@ ARG DOCKER_IMAGE=docker.io/library/docker:29-cli
 ARG SYSTEM=debian
 ARG TOOLCHAIN_BASE=base
 
-FROM --platform=$BUILDPLATFORM docker.io/library/alpine:3.24 AS tools
+FROM --platform=$BUILDPLATFORM docker.io/library/alpine:3.25 AS tools
 
 ARG TARGETARCH
 ARG CARGO_AUDIT_SHA256
@@ -60,7 +60,7 @@ RUN set -eu && \
     ln -s /usr/local/zig/zig /out/zig && \
     install -m 755 rustup-init-gnu rustup-init-musl /
 
-FROM docker.io/library/alpine:3.24 AS audit
+FROM docker.io/library/alpine:3.25 AS audit
 
 ARG CARGO_AUDIT_RUST
 ARG CARGO_AUDIT_VERSION

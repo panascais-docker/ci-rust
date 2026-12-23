@@ -39,9 +39,9 @@
         "version": "1.29.4"
     },
     "sccache": {
-        "amd64": "sha256:4b3f16ecc0fb2062961848ec79443fe1a925be80b9d1f9a6985a4fbd839e357c",
-        "arm64": "sha256:cacd62d3ca19167f6ab9a0aeb571bef7b1da368ef008817f3f40074ffa5aceb0",
-        "version": "0.22.0"
+        "amd64": "sha256:14a7dbbc66390341a5107c442d01e2c79b384d9730eaa5e480c7fbb75133fecb",
+        "arm64": "sha256:1fbb6f1e11cd2ffff123b448c45d4b436f79f308a7134a9f1bfb3f1138109007",
+        "version": "0.23.0"
     },
     "zig": {
         "amd64": "sha256:ea6cc5d87b033cf0aedfbc8f9549a908cae6c50ac31f1698188fa48a74524b54",
